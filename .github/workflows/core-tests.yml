@@ -1,19 +1,13 @@
-# Τρέχει τα tests του οικονομικού πυρήνα σε Linux, Windows και macOS σε κάθε push.
+# Swift πυρήνας αναφοράς (D-024): tests σε Linux (επίσημο image swift:6.2) και macOS σε κάθε push.
+# Ο πυρήνας παράγει τα διανύσματα ελέγχου της web εφαρμογής.
 name: core-tests
 on: [push, pull_request]
 jobs:
-  core:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.2
     steps:
       - uses: actions/checkout@v4
-      - uses: swift-actions/setup-swift@v2
-        if: runner.os != 'macOS'
-        with:
-          swift-version: "6.2"
       - name: Απαγόρευση Float/Double στον οικονομικό κώδικα (T-SEC-09)
         shell: bash
         run: |
@@ -22,8 +16,18 @@ jobs:
       - name: swift test
         working-directory: Packages/FinanceCore
         run: swift test
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        working-directory: Packages/FinanceCore
+        run: swift test
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Έλεγχος schema (SQLite)
-        shell: bash
         run: |
           python3 -I tools/extract_schema.py docs/DATABASE_BLUEPRINT.md schema.sql
           python3 -I tools/schema_smoke_test.py schema.sql | tee smoke.txt
