@@ -15,9 +15,10 @@ export const loadSqlite = (): Promise<Sqlite3> => (modulePromise ??= sqlite3Init
 /** Νέα βάση στη μνήμη με όλους τους πίνακες, triggers και views. Σφάλμα αν κάτι δεν ταιριάζει. */
 export async function openFreshDatabase(): Promise<Database> {
   const sqlite3 = await loadSqlite();
-  const db = new sqlite3.oo1.DB(':memory:', 'ct');
+  const db = new sqlite3.oo1.DB(':memory:', 'c');
   try {
     db.exec(schema);
+    applyConnectionPragmas(db);
     db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     verifyDatabase(db);
     return db;
@@ -35,6 +36,37 @@ export function verifyDatabase(db: Database): void {
   if (integrity !== 'ok') throw new Error(`Έλεγχος ακεραιότητας: ${String(integrity)}`);
   const fkErrors = db.selectArrays('PRAGMA foreign_key_check');
   if (fkErrors.length) throw new Error(`Παραβιάσεις foreign keys: ${fkErrors.length}`);
+}
+
+/** Ρυθμίσεις σύνδεσης που δεν αποθηκεύονται μέσα στο αρχείο της βάσης. */
+function applyConnectionPragmas(db: Database): void {
+  db.exec('PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA recursive_triggers = OFF;');
+}
+
+/** Ολόκληρη η βάση σε bytes (για κρυπτογράφηση και αποθήκευση). */
+export async function exportDatabase(db: Database): Promise<Uint8Array> {
+  const sqlite3 = await loadSqlite();
+  return sqlite3.capi.sqlite3_js_db_export(db);
+}
+
+/** Άνοιγμα βάσης από bytes (μετά την αποκρυπτογράφηση), με έλεγχο έκδοσης και ακεραιότητας. */
+export async function importDatabase(bytes: Uint8Array): Promise<Database> {
+  const sqlite3 = await loadSqlite();
+  const db = new sqlite3.oo1.DB(':memory:', 'c');
+  try {
+    const p = sqlite3.wasm.allocFromTypedArray(bytes);
+    const { SQLITE_DESERIALIZE_FREEONCLOSE, SQLITE_DESERIALIZE_RESIZEABLE } = sqlite3.capi;
+    db.checkRc(sqlite3.capi.sqlite3_deserialize(db.pointer!, 'main', p, bytes.length, bytes.length,
+      SQLITE_DESERIALIZE_FREEONCLOSE | SQLITE_DESERIALIZE_RESIZEABLE));
+    applyConnectionPragmas(db);
+    const version = Number(db.selectValue('PRAGMA user_version'));
+    if (version < 1 || version > SCHEMA_VERSION) throw new Error(`Άγνωστη έκδοση βάσης: ${version}.`);
+    verifyDatabase(db);
+    return db;
+  } catch (e) {
+    db.close();
+    throw e;
+  }
 }
 
 export function countObjects(db: Database): Record<string, number> {

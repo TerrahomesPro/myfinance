@@ -1,7 +1,7 @@
 {
   "name": "my-finance-terrahomes-web",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,11 +11,14 @@
     "check:money": "node scripts/no-float-money.mjs"
   },
   "dependencies": {
+    "@scure/bip39": "^2.5.0",
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
+    "@supabase/supabase-js": "^2.120.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",

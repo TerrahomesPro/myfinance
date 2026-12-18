@@ -21,3 +21,22 @@ nav.tabs button{background:none;border:0;display:flex;flex-direction:column;alig
 nav.tabs button[aria-current="page"]{color:var(--inc)}
 .lock{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center}
 .banner{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 72px);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.lead{color:var(--mute);font-size:15px;line-height:1.5;margin:0;max-width:420px}
+.wide{width:100%;max-width:360px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.small{min-height:38px;font-size:14px;border-radius:12px;padding:0 12px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.link{background:none;border:0;padding:0 0 6px;color:var(--mute);font-size:15px}
+.hint.bad{border-color:var(--exp);color:var(--exp)}.hint.warn{border-color:var(--warn)}
+.hint.left{text-align:left;width:100%;font:inherit;font-size:14px;color:var(--text)}
+.words{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:0;padding:16px 16px 16px 40px;background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;max-width:360px;text-align:left;font-size:18px;font-weight:600}
+.words li::marker{color:var(--mute);font-weight:400;font-size:14px}
+.form{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.field{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px;text-align:left;font-size:13px;color:var(--mute)}
+.field input,.field textarea{font:inherit;font-size:17px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.field input[type=file]{font-size:14px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;max-width:360px;text-align:left}
+.check input{width:22px;height:22px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{flex:1 1 auto}
+.main .field,.main .check,.main .wide{max-width:none}

@@ -1,8 +1,15 @@
-// Σκελετός εφαρμογής (Φάση 4 web): κλείδωμα, 5 κύριες οθόνες, έλεγχος συστήματος.
+// Εφαρμογή: πρώτη ρύθμιση, κλείδωμα (Face ID / 12 λέξεις), 5 κύριες οθόνες, ασφάλεια και αντίγραφα.
 // Δεν εμφανίζει ψεύτικα ποσά: όπου δεν υπάρχουν ακόμα δεδομένα δείχνει κενή κατάσταση.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { IconAssistant, IconDeals, IconHome, IconPerson, IconReports } from './icons';
 import { SystemCheck } from './SystemCheck';
+import { Setup } from './Setup';
+import { Lock } from './Lock';
+import { Settings } from './Settings';
+import { useVault } from './vaultState';
+
+/** Αυτόματο κλείδωμα μετά από 2 λεπτά χωρίς άγγιγμα ή 2 λεπτά στο παρασκήνιο. */
+export const AUTO_LOCK_MS = 2 * 60_000;
 
 type Tab = 'home' | 'personal' | 'deals' | 'reports' | 'ai';
 const TABS: { id: Tab; label: string; Icon: () => preact.JSX.Element }[] = [
@@ -24,27 +31,62 @@ function Screen({ title, hint, empty, phase }: { title: string; hint: string; em
 }
 
 export function App() {
-  const [unlocked, setUnlocked] = useState(false);
+  const vault = useVault();
+  const [ready, setReady] = useState(false);
+  const [inSetup, setInSetup] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
+  const [settings, setSettings] = useState(false);
+  const [fatal, setFatal] = useState('');
 
-  if (!unlocked) {
-    return (
-      <main class="lock">
-        <h1>My Finance &amp; TerraHomes</h1>
-        <p class="lbl" style="text-transform:none;font-size:15px;line-height:1.5">
-          Δοκιμαστική έκδοση χωρίς δεδομένα. Το ξεκλείδωμα με Face ID προστίθεται στη Φάση 5.
-        </p>
-        <button class="btn" style="width:100%;max-width:360px" onClick={() => setUnlocked(true)}>Είσοδος</button>
-      </main>
-    );
-  }
+  useEffect(() => {
+    vault.init().then((st) => { setInSetup(st === 'empty'); setReady(true); })
+      .catch((e) => setFatal((e as Error).message));
+  }, []);
+
+  // Αυτόματο κλείδωμα
+  const unlocked = vault.status === 'unlocked';
+  useEffect(() => {
+    if (!unlocked || inSetup) return;
+    let last = Date.now();
+    let hiddenAt: number | null = null;
+    const touch = () => { last = Date.now(); };
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt !== null && Date.now() - hiddenAt >= AUTO_LOCK_MS) vault.lock();
+      else hiddenAt = null;
+    };
+    const timer = setInterval(() => { if (Date.now() - last >= AUTO_LOCK_MS) vault.lock(); }, 5_000);
+    const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+    evs.forEach((e) => addEventListener(e, touch, { passive: true, capture: true }));
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(timer);
+      evs.forEach((e) => removeEventListener(e, touch, { capture: true }));
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [unlocked, inSetup]);
+
+  if (fatal) return <main class="lock"><h1>Σφάλμα</h1><div class="hint bad">{fatal}</div></main>;
+  if (!ready) return <main class="lock"><p class="lead">Φόρτωση…</p></main>;
+  if (inSetup) return <Setup onDone={() => setInSetup(false)} />;
+  if (vault.status === 'empty') return <main class="lock"><button class="btn wide" onClick={() => setInSetup(true)}>Ρύθμιση</button></main>;
+  if (!unlocked) return <Lock />;
+  if (settings) return <div class="app"><Settings onBack={() => setSettings(false)} /></div>;
 
   return (
     <div class="app">
       <main class="main">
         {tab === 'home' && (
           <>
-            <div><div class="lbl">Σκελετός εφαρμογής</div><h1>Αρχική</h1></div>
+            <div class="head"><div><div class="lbl">Σκελετός εφαρμογής</div><h1>Αρχική</h1></div>
+              <button class="btn ghost small" onClick={() => setSettings(true)}>Ασφάλεια</button></div>
+            {vault.sync.kind !== 'synced' && (
+              <button class="hint warn left" onClick={() => setSettings(true)}>
+                {vault.sync.kind === 'off' ? 'Το αυτόματο αντίγραφο δεν είναι ενεργό. Πατήστε για σύνδεση.'
+                  : vault.sync.kind === 'pending' ? 'Το αντίγραφο θα ανέβει μόλις υπάρξει δίκτυο.'
+                  : 'Το αντίγραφο χρειάζεται την προσοχή σας. Πατήστε εδώ.'}
+              </button>
+            )}
             <div class="hint">Εδώ θα βλέπετε μαζί προσωπικά και TerraHomes, χωρίς να ανακατεύονται.</div>
             <SystemCheck />
           </>

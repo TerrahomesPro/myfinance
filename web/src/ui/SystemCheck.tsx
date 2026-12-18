@@ -46,7 +46,7 @@ export function SystemCheck() {
       if (navigator.storage && 'persist' in navigator.storage) {
         const persisted = await navigator.storage.persisted();
         add({ label: 'Μόνιμη αποθήκευση', state: persisted ? 'ok' : 'warn',
-              detail: persisted ? 'Εγκρίθηκε' : 'Θα ζητηθεί στη Φάση 5 (ανοίγοντας από την οθόνη Αφετηρίας)' });
+              detail: persisted ? 'Εγκρίθηκε' : 'Ζητείται στην πρώτη ρύθμιση (από την οθόνη Αφετηρίας)' });
       } else add({ label: 'Μόνιμη αποθήκευση', state: 'bad', detail: 'Δεν υποστηρίζεται' });
 
       try {
