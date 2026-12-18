@@ -1,0 +1,50 @@
+# Web εφαρμογή: tests, έλεγχος σχήματος, build και δημοσίευση στο GitHub Pages (D-020, D-025).
+name: web
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Το σχήμα της web εφαρμογής ταιριάζει με το DATABASE_BLUEPRINT
+        working-directory: .
+        run: python3 -I tools/web_schema.py docs/DATABASE_BLUEPRINT.md web/src/data/schema-v001.sql --check
+      - name: Χωρίς float σε ποσά (T-SEC-09)
+        run: npm run check:money
+      - name: Tests (ίδια σενάρια και διανύσματα με τον Swift πυρήνα)
+        run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: web/dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

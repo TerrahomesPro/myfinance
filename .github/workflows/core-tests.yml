@@ -1,0 +1,30 @@
+# Τρέχει τα tests του οικονομικού πυρήνα σε Linux, Windows και macOS σε κάθε push.
+name: core-tests
+on: [push, pull_request]
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        if: runner.os != 'macOS'
+        with:
+          swift-version: "6.2"
+      - name: Απαγόρευση Float/Double στον οικονομικό κώδικα (T-SEC-09)
+        shell: bash
+        run: |
+          if grep -rnE '\b(Float|Double|CGFloat)\b' Packages/FinanceCore/Sources/MoneyKit Packages/FinanceCore/Sources/DomainCore | grep -v '^\S*:[0-9]*:\s*//'; then
+            echo "Βρέθηκε Float/Double σε οικονομικό κώδικα"; exit 1; fi
+      - name: swift test
+        working-directory: Packages/FinanceCore
+        run: swift test
+      - name: Έλεγχος schema (SQLite)
+        shell: bash
+        run: |
+          python3 -I tools/extract_schema.py docs/DATABASE_BLUEPRINT.md schema.sql
+          python3 -I tools/schema_smoke_test.py schema.sql | tee smoke.txt
+          ! grep -E '^(BUG|FAIL )' smoke.txt

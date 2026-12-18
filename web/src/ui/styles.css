@@ -1,0 +1,23 @@
+:root{--bg:#0E0F11;--card:#17191C;--line:#26292E;--text:#F2F3F5;--mute:#A3A9B1;--inc:#3DD68C;--exp:#FF7A7A;--dep:#9CC3FF;--warn:#F5C451;--hint:#1B2330;--hintline:#2A3A52;color-scheme:dark}
+@media (prefers-color-scheme: light){:root{--bg:#F5F6F7;--card:#FFFFFF;--line:#E2E4E8;--text:#111214;--mute:#5B6169;--inc:#0F8A4F;--exp:#C62828;--dep:#1D5FBF;--warn:#8A5A00;--hint:#EAF1FB;--hintline:#C9D9F0;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.main{flex:1;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:28px;letter-spacing:-.01em}
+.lbl{font-size:12px;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row>span:last-child{white-space:nowrap;text-align:right}
+.hint{background:var(--hint);border:1px solid var(--hintline);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45}
+.empty{color:var(--mute);font-size:15px;line-height:1.5;text-align:center;padding:24px 8px}
+.btn{min-height:50px;border:0;border-radius:16px;background:var(--text);color:var(--bg);font-weight:600;font-size:16px;padding:0 18px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+.ok{color:var(--inc)}.bad{color:var(--exp)}.warn{color:var(--warn)}
+nav.tabs{position:sticky;bottom:0;display:flex;justify-content:space-around;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);background:var(--bg);border-top:1px solid var(--line)}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;min-width:60px;min-height:48px;justify-content:center;color:var(--mute)}
+nav.tabs button[aria-current="page"]{color:var(--inc)}
+.lock{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center}
+.banner{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 72px);display:flex;gap:10px;align-items:center;justify-content:space-between}

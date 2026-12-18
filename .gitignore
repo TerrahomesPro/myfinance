@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+schema.sql
+smoke.txt
+*.zip
+.DS_Store
+web/node_modules/
+web/dist/
